@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Band Resistor Color Code Calculator</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-random {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-random:hover {
+      opacity: 0.9;
+    }
+
+    .btn-random:active {
+      transform: scale(0.97);
+    }
+
+    /* Visual Resistor Graphic */
+    .resistor-stage {
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .resistor {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .lead {
+      height: 8px;
+      flex: 1;
+      background: linear-gradient(180deg, #d1d5db, #6b7280, #d1d5db);
+    }
+
+    .body {
+      position: relative;
+      width: 240px;
+      height: 76px;
+      background: linear-gradient(180deg, #f3deb8 0%, #dfc08a 50%, #c5a166 100%);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 28px;
+      box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25), 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .band {
+      width: 18px;
+      height: 100%;
+      transition: background-color 0.25s ease, opacity 0.25s ease;
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .band-gap {
+      width: 22px;
+    }
+
+    /* Output Result Card */
+    .result-box {
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .result-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .result-formula {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .result-range {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Controls Grid */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    select {
+      background: #111318;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .swatch-preview {
+      height: 6px;
+      border-radius: 99px;
+      margin-top: 2px;
+      transition: background-color 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>4-Band Resistor Calculator</h1>
+      <button class="btn-random" id="randomBtn">Random Practice</button>
+    </div>
+
+    <!-- Visual Resistor -->
+    <div class="resistor-stage">
+      <div class="resistor">
+        <div class="lead"></div>
+        <div class="body">
+          <div class="band" id="visual-b1"></div>
+          <div class="band" id="visual-b2"></div>
+          <div class="band" id="visual-b3"></div>
+          <div class="band-gap"></div>
+          <div class="band" id="visual-b4"></div>
+        </div>
+        <div class="lead"></div>
+      </div>
+    </div>
+
+    <!-- Live Output -->
+    <div class="result-box">
+      <div class="result-value" id="resistanceOutput">27 kΩ ± 5%</div>
+      <div class="result-formula" id="formulaOutput">(27) × 10³ Ω ± 5%</div>
+      <div class="result-range" id="rangeOutput">Range: 25.65 kΩ – 28.35 kΩ</div>
+    </div>
+
+    <!-- Dropdown Controls -->
+    <div class="controls">
+      <div class="control-group">
+        <label for="band1">Band 1 (1st Digit)</label>
+        <select id="band1"></select>
+        <div class="swatch-preview" id="swatch1"></div>
+      </div>
+
+      <div class="control-group">
+        <label for="band2">Band 2 (2nd Digit)</label>
+        <select id="band2"></select>
+        <div class="swatch-preview" id="swatch2"></div>
+      </div>
+
+      <div class="control-group">
+        <label for="band3">Band 3 (Multiplier)</label>
+        <select id="band3"></select>
+        <div class="swatch-preview" id="swatch3"></div>
+      </div>
+
+      <div class="control-group">
+        <label for="band4">Band 4 (Tolerance)</label>
+        <select id="band4"></select>
+        <div class="swatch-preview" id="swatch4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Standard IEC 60062 Color Code Table
+    const COLORS = {
+      black:  { name: "Black",  hex: "#111111", digit: 0, mult: 1,     multLabel: "10⁰",  tol: null },
+      brown:  { name: "Brown",  hex: "#7c4700", digit: 1, mult: 1e1,   multLabel: "10¹",  tol: 1 },
+      red:    { name: "Red",    hex: "#dc2626", digit: 2, mult: 1e2,   multLabel: "10²",  tol: 2 },
+      orange: { name: "Orange", hex: "#ea580c", digit: 3, mult: 1e3,   multLabel: "10³",  tol: null },
+      yellow: { name: "Yellow", hex: "#eab308", digit: 4, mult: 1e4,   multLabel: "10⁴",  tol: null },
+      green:  { name: "Green",  hex: "#16a34a", digit: 5, mult: 1e5,   multLabel: "10⁵",  tol: 0.5 },
+      blue:   { name: "Blue",   hex: "#2563eb", digit: 6, mult: 1e6,   multLabel: "10⁶",  tol: 0.25 },
+      violet: { name: "Violet", hex: "#7c3aed", digit: 7, mult: 1e7,   multLabel: "10⁷",  tol: 0.1 },
+      grey:   { name: "Grey",   hex: "#6b7280", digit: 8, mult: 1e8,   multLabel: "10⁸",  tol: 0.05 },
+      white:  { name: "White",  hex: "#f9fafb", digit: 9, mult: 1e9,   multLabel: "10⁹",  tol: null },
+      gold:   { name: "Gold",   hex: "#d4af37", digit: null, mult: 0.1,  multLabel: "10⁻¹", tol: 5 },
+      silver: { name: "Silver", hex: "#c0c0c0", digit: null, mult: 0.01, multLabel: "10⁻²", tol: 10 },
+      none:   { name: "None",   hex: "transparent", digit: null, mult: null, multLabel: "", tol: 20 }
+    };
+
+    const BAND1_KEYS = ["brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
+    const BAND2_KEYS = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
+    const BAND3_KEYS = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white", "gold", "silver"];
+    const BAND4_KEYS = ["brown", "red", "green", "blue", "violet", "grey", "gold", "silver", "none"];
+
+    const sel1 = document.getElementById("band1");
+    const sel2 = document.getElementById("band2");
+    const sel3 = document.getElementById("band3");
+    const sel4 = document.getElementById("band4");
+
+    function populateSelect(selectEl, keys, formatter) {
+      keys.forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = formatter(COLORS[key]);
+        selectEl.appendChild(opt);
+      });
+    }
+
+    // Format Ohms cleanly into Ω, kΩ, MΩ, GΩ
+    function formatOhms(value) {
+      const clean = (n) => parseFloat(n.toPrecision(4)).toString();
+      if (value >= 1e9) return `${clean(value / 1e9)} GΩ`;
+      if (value >= 1e6) return `${clean(value / 1e6)} MΩ`;
+      if (value >= 1e3) return `${clean(value / 1e3)} kΩ`;
+      return `${clean(value)} Ω`;
+    }
+
+    function updateCalculator() {
+      const c1 = COLORS[sel1.value];
+      const c2 = COLORS[sel2.value];
+      const c3 = COLORS[sel3.value];
+      const c4 = COLORS[sel4.value];
+
+      // Update visual resistor bands & swatch bars
+      const bands = [
+        { visual: "visual-b1", swatch: "swatch1", color: c1.hex },
+        { visual: "visual-b2", swatch: "swatch2", color: c2.hex },
+        { visual: "visual-b3", swatch: "swatch3", color: c3.hex },
+        { visual: "visual-b4", swatch: "swatch4", color: c4.hex }
+      ];
+
+      bands.forEach(({ visual, swatch, color }) => {
+        const bandEl = document.getElementById(visual);
+        bandEl.style.backgroundColor = color;
+        bandEl.style.opacity = color === "transparent" ? "0" : "1";
+        document.getElementById(swatch).style.backgroundColor =
+          color === "transparent" ? "#2a2f3a" : color;
+      });
+
+      // Calculate resistance & tolerance bounds
+      const baseDigits = c1.digit * 10 + c2.digit;
+      const resistance = baseDigits * c3.mult;
+      const tolPercent = c4.tol;
+      const minVal = resistance * (1 - tolPercent / 100);
+      const maxVal = resistance * (1 + tolPercent / 100);
+
+      // Update UI text
+      document.getElementById("resistanceOutput").textContent =
+        `${formatOhms(resistance)} ± ${tolPercent}%`;
+      document.getElementById("formulaOutput").textContent =
+        `(${c1.digit}${c2.digit}) × ${c3.multLabel} Ω ± ${tolPercent}%`;
+      document.getElementById("rangeOutput").textContent =
+        `Range: ${formatOhms(minVal)} – ${formatOhms(maxVal)}`;
+    }
+
+    function setRandomResistor() {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      sel1.value = pick(BAND1_KEYS);
+      sel2.value = pick(BAND2_KEYS);
+      sel3.value = pick(BAND3_KEYS);
+      sel4.value = pick(BAND4_KEYS);
+      updateCalculator();
+    }
+
+    // Initialize dropdowns
+    populateSelect(sel1, BAND1_KEYS, (c) => `${c.name} (${c.digit})`);
+    populateSelect(sel2, BAND2_KEYS, (c) => `${c.name} (${c.digit})`);
+    populateSelect(sel3, BAND3_KEYS, (c) => `${c.name} (×${c.multLabel})`);
+    populateSelect(sel4, BAND4_KEYS, (c) => `${c.name} (±${c.tol}%)`);
+
+    // Default exam example: Red – Violet – Orange – Gold (27 kΩ ± 5%)
+    sel1.value = "red";
+    sel2.value = "violet";
+    sel3.value = "orange";
+    sel4.value = "gold";
+
+    [sel1, sel2, sel3, sel4].forEach((el) => el.addEventListener("change", updateCalculator));
+    document.getElementById("randomBtn").addEventListener("click", setRandomResistor);
+
+    updateCalculator();
+  </script>
+</body>
+</html>
